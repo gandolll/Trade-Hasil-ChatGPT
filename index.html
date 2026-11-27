@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XAUUSD AI Trading Journal</title>
+<style>
+:root{--bg:#0a101c;--panel:#121d2d;--panel2:#18263a;--line:#293b53;--text:#edf4ff;--muted:#9cafc7;--blue:#60a5fa;--gold:#fbbf24;--green:#34d399;--red:#fb7185;--violet:#c4b5fd}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#09111e,#101d30);color:var(--text);font:14px Inter,system-ui,Arial,sans-serif}main{max-width:1240px;margin:auto;padding:26px 18px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:20px}h1{font-size:clamp(25px,4vw,36px);margin:0}.sub,.muted,small{color:var(--muted)}.tag,.chip{border:1px solid #31557e;color:#bfdbfe;padding:6px 10px;border-radius:99px;font-size:11px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.btn,button{background:#20334b;color:var(--text);border:1px solid var(--line);padding:10px 13px;border-radius:9px;cursor:pointer;font-weight:650}.btn.active,button.primary{background:#2563eb;border-color:#2563eb}.danger{color:#fecdd3}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}.card,.panel{background:rgba(18,29,45,.96);border:1px solid var(--line);border-radius:14px;padding:16px}.metric strong{display:block;font-size:25px;margin:7px 0 3px}.blue{color:var(--blue)}.gold{color:var(--gold)}.green{color:var(--green)}.red{color:var(--red)}.violet{color:var(--violet)}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:13px}.panel h2{font-size:17px;margin:0 0 12px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}label{display:block;color:var(--muted);font-size:12px;margin:11px 0 5px}input,select,textarea{width:100%;padding:10px 11px;background:#0b1626;color:var(--text);border:1px solid var(--line);border-radius:8px;font:inherit}textarea{min-height:76px;resize:vertical}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:850px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);font-size:12px}th{color:var(--muted)}.pill{padding:4px 8px;border-radius:20px;background:#26364d;font-size:11px}.empty{text-align:center;padding:26px;color:var(--muted)}.notice{font-size:12px;color:var(--muted);line-height:1.65;margin-top:18px}.hidden{display:none}.bar{height:9px;background:#27364d;border-radius:9px;overflow:hidden;margin:8px 0 14px}.bar span{display:block;height:100%;background:var(--green)}canvas{width:100%;height:210px}.checkrow{display:flex;align-items:center;gap:9px;margin:12px 0}.checkrow input{width:auto}.section{padding:14px;background:#0d1929;border:1px solid var(--line);border-radius:11px;margin-top:13px}.section h3{font-size:14px;margin:0 0 8px}.hint{font-size:11px;color:var(--muted);line-height:1.5}.metric-note{font-size:11px;color:var(--muted)}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}}@media(max-width:500px){main{padding:18px 11px}.grid{gap:7px}.card{padding:12px}.metric strong{font-size:21px}.formgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main>
+<header><div><h1>XAUUSD <span class="blue">AI Journal</span></h1><div class="sub">Tracker analisis Claude vs eksekusi pribadi · M15 → M5 → M1</div></div><span class="tag">LOCAL-FIRST · PRIVATE ON THIS DEVICE</span></header>
+<nav>
+<button class="btn active" data-tab="dashboard">Dashboard</button>
+<button class="btn" data-tab="add">+ Catat analisis</button>
+<button class="btn" data-tab="history">Jurnal & backup</button>
+</nav>
+<section id="dashboard">
+<div class="grid">
+<div class="card metric"><small>AI · Sinyal dievaluasi</small><strong class="blue" id="aiN">0</strong><span class="metric-note" id="aiWL">0 win · 0 loss</span></div>
+<div class="card metric"><small>AI · Win rate sinyal</small><strong id="aiWR">—</strong><span class="metric-note">WAIT tidak dihitung sebagai trade</span></div>
+<div class="card metric"><small>Human · Trade aktual</small><strong class="gold" id="hN">0</strong><span class="metric-note" id="hWL">0 win · 0 loss</span></div>
+<div class="card metric"><small>Human · Win rate</small><strong id="hWR">—</strong><span class="metric-note">Hanya trade yang dieksekusi</span></div>
+</div>
+<div class="layout">
+<div class="panel"><h2>Ringkasan mode pencatatan</h2><div class="muted">AI prediction accuracy</div><div class="bar"><span id="aiBar" style="width:0%;background:var(--blue)"></span></div><div class="muted">Human execution win rate</div><div class="bar"><span id="hBar" style="width:0%;background:var(--gold)"></span></div><div class="hint" id="sample">Belum ada data.</div></div>
+<div class="panel"><h2>Hasil keuangan (manual input)</h2><div class="formgrid"><div><small>AI simulated net P&L</small><h2 id="aiPnl" class="blue">0.00 USC</h2></div><div><small>Human actual net P&L</small><h2 id="hPnl" class="gold">0.00 USC</h2></div><div><small>AI average R</small><h2 id="aiR">—</h2></div><div><small>Human average R</small><h2 id="hR">—</h2></div></div></div>
+</div>
+<div class="panel" style="margin-top:13px"><h2>Akumulasi P&L</h2><canvas id="chart" width="1100" height="210"></canvas><div class="hint">AI = hasil simulasi berdasarkan rencana entry/SL/TP; Human = hasil transaksi aktual. Isi hasil secara jujur dan konsisten.</div></div>
+<div class="panel" style="margin-top:13px"><h2>Aturan risiko akun</h2><div class="formgrid"><div><small>Modal acuan</small><h2>488.57 USC</h2></div><div><small>Batas jarak SL</small><h2>150 pips</h2></div></div><p class="hint">Dashboard memakai batas 150 pips sebagai validasi input, bukan jaminan risiko uang aman. Nilai pip XAUUSD, ukuran kontrak, lot minimum, spread, dan konversi USC bergantung broker. Tentukan lot dari nilai risiko uang dan spesifikasi broker sebelum entry. Risiko konservatif contoh untuk jurnal: 0.5% modal per posisi (sekitar 2.44 USC), bukan instruksi wajib.</p></div>
+</section>
+<section id="add" class="hidden"><div class="panel">
+<h2>Catat peluang market XAUUSD</h2><p class="muted">Isi analisis Claude terlebih dahulu. Eksekusi pribadi opsional—boleh pilih AI Only kalau sedang tidak memantau atau tidak ingin entry.</p>
+<form id="form">
+<div class="formgrid">
+<div><label>Tanggal</label><input id="date" type="date" required></div>
+<div><label>Mode pencatatan</label><select id="mode"><option value="ai">AI Only · saya tidak entry</option><option value="both">AI + Human · saya ikut memantau/entry</option><option value="human">Manual Only · analisis sendiri</option></select></div>
+<div><label>Instrumen</label><select id="symbol"><option selected>XAUUSD</option><option>Other</option></select></div>
+<div><label>Timeframe konteks</label><select id="tf"><option>M15 → M5 → M1</option><option>M15 → M5</option><option>M5 → M1</option></select></div>
+<div><label>Arah analisis Claude</label><select id="aiDir"><option>WAIT</option><option>BUY</option><option>SELL</option><option>NO TRADE</option></select></div>
+<div><label>Confidence Claude (%)</label><input id="confidence" type="number" min="0" max="100" placeholder="Opsional"></div>
+</div>
+<div class="section"><h3 class="blue">Rencana analisis & zona (AI atau analis)</h3>
+<div class="formgrid">
+<div><label>Zona entry bawah</label><input id="zoneLow" type="number" step="any" placeholder="Contoh 4020.00"></div>
+<div><label>Zona entry atas</label><input id="zoneHigh" type="number" step="any" placeholder="Contoh 4023.00"></div>
+<div><label>Harga entry rencana</label><input id="entry" type="number" step="any" placeholder="Harga spesifik"></div>
+<div><label>Stop loss</label><input id="sl" type="number" step="any" placeholder="Harga SL"></div>
+<div><label>TP 1</label><input id="tp1" type="number" step="any" placeholder="Target pertama"></div>
+<div><label>TP 2</label><input id="tp2" type="number" step="any" placeholder="Target kedua"></div>
+<div><label>Jarak risiko SL (pips)</label><input id="riskPips" type="number" min="0" step="any" placeholder="Maksimal 150"></div>
+<div><label>Hasil evaluasi sinyal AI</label><select id="aiOutcome"><option value="pending">Belum dievaluasi</option><option value="win">Win / target tercapai</option><option value="loss">Loss / SL tersentuh</option><option value="be">Break even</option><option value="missed">Missed / tidak tersentuh</option><option value="invalid">Invalidated / setup batal</option></select></div>
+</div>
+<div class="formgrid"><div><label>RR TP 1 (target pips ÷ risk pips)</label><input id="rr1" readonly placeholder="Otomatis jika target pips diisi"></div><div><label>RR TP 2 (target pips ÷ risk pips)</label><input id="rr2" readonly placeholder="Otomatis jika target pips diisi"></div></div>
+<p class="hint">Isi jarak risiko dan jarak target dalam pips sesuai definisi pip broker kamu. Harga XAUUSD tidak otomatis dikonversi karena digit/pip tiap broker dapat berbeda. Acuan target: TP1 minimal 1:1.5 dan TP2 minimal 1:2.</p>
+<div class="formgrid">
+<div><label>AI simulated P&L (USC, opsional)</label><input id="aiMoney" type="number" step="any" placeholder="Contoh 1.20"></div>
+<div><label>AI risk amount (USC, opsional)</label><input id="aiRiskMoney" type="number" step="any" placeholder="Contoh 2.44"></div>
+</div></div>
+<div class="section"><h3 class="violet">Konfirmasi teknikal</h3>
+<div class="formgrid">
+<div><label>Market structure</label><select id="structure"><option>Belum jelas</option><option>Bullish</option><option>Bearish</option><option>Ranging</option></select></div>
+<div><label>CHoCH / BOS</label><select id="choch"><option>Belum ada</option><option>CHoCH bullish</option><option>CHoCH bearish</option><option>BOS bullish</option><option>BOS bearish</option></select></div>
+<div><label>SNR / S&R</label><select id="snr"><option>Belum terkonfirmasi</option><option>Support</option><option>Resistance</option><option>Break & retest</option></select></div>
+<div><label>SND / Order Block</label><select id="snd"><option>Belum terkonfirmasi</option><option>Demand zone</option><option>Supply zone</option><option>Bullish OB</option><option>Bearish OB</option></select></div>
+<div><label>Liquidity</label><select id="liq"><option>Belum ada sweep</option><option>Sell-side liquidity swept</option><option>Buy-side liquidity swept</option><option>Equal highs</option><option>Equal lows</option></select></div>
+<div><label>FVG</label><select id="fvg"><option>Tidak ada / belum jelas</option><option>Bullish FVG</option><option>Bearish FVG</option><option>FVG mitigated</option></select></div>
+</div>
+<label>Alasan / confluence / kondisi invalidasi</label><textarea id="reason" placeholder="Contoh: harga sweep SSL di demand M15, CHoCH bullish M5, tunggu retest FVG M1; invalid jika close di bawah zona..."></textarea>
+</div>
+<div class="section" id="humanSection"><div class="checkrow"><input id="executed" type="checkbox"><label for="executed" style="margin:0;color:var(--gold)">Saya benar-benar mengeksekusi trade ini</label></div>
+<div id="humanFields" class="hidden"><h3 class="gold">Eksekusi pribadi (opsional)</h3>
+<div class="formgrid">
+<div><label>Keputusan kamu</label><select id="humanDir"><option>BUY</option><option>SELL</option><option>WAIT</option></select></div>
+<div><label>Entry aktual</label><input id="humanEntry" type="number" step="any" placeholder="Harga entry aktual"></div>
+<div><label>SL aktual</label><input id="humanSL" type="number" step="any" placeholder="Harga SL"></div>
+<div><label>TP aktual</label><input id="humanTP" type="number" step="any" placeholder="Harga TP"></div>
+<div><label>Human actual P&L (USC)</label><input id="humanMoney" type="number" step="any" placeholder="Profit positif / loss negatif"></div>
+<div><label>Risiko aktual (USC)</label><input id="humanRiskMoney" type="number" step="any" placeholder="Nominal risiko"></div>
+<div><label>Hasil trade</label><select id="humanOutcome"><option value="pending">Belum dievaluasi</option><option value="win">Win</option><option value="loss">Loss</option><option value="be">Break even</option></select></div>
+</div></div>
+</div>
+<div class="actions"><button class="primary" type="submit">Simpan peluang</button><button type="reset">Reset form</button></div>
+</form></div></section>
+<section id="history" class="hidden"><div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2>Jurnal peluang</h2><div class="actions"><button id="csv">Export CSV</button><button id="backup">Backup JSON</button><label class="btn" style="margin:0">Import JSON<input id="import" type="file" accept=".json" style="display:none"></label></div></div>
+<div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Mode</th><th>AI</th><th>Zona</th><th>SL pips</th><th>RR TP1/2</th><th>Hasil AI</th><th>Eksekusi</th><th>P&L AI</th><th>P&L Human</th><th></th></tr></thead><tbody id="rows"></tbody></table></div><div id="empty" class="empty">Belum ada catatan.</div></div></section>
+<p class="notice">Data disimpan di browser/perangkat ini (localStorage), tidak otomatis tersinkron antarperangkat. Unduh backup JSON secara berkala. Dashboard ini tidak membaca TradingView/Claude secara otomatis dan bukan pemberi sinyal live. Sinyal AI harus diuji dengan aturan evaluasi yang konsisten; jangan mengisi hasil berdasarkan dugaan. Risiko uang bergantung pada spesifikasi broker, spread, slippage, dan ukuran lot. Jangan entry hanya karena RR terlihat menarik.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);let rows=[];try{rows=JSON.parse(localStorage.getItem('xauJournalV2')||'[]')}catch(e){}
+$('date').value=new Date().toLocaleDateString('en-CA');
+function n(id){let v=$(id).value;return v===''?null:Number(v)}
+function calcRR(){let r=n('riskPips'),e=n('entry'),s=n('sl'),t1=n('tp1'),t2=n('tp2');let risk=(r>0?r:(e!==null&&s!==null?Math.abs(e-s):null));if(risk&&e!==null&&t1!==null){let targetPips=n('tp1Pips');$('rr1').value=(Math.abs(t1-e)/ (Math.abs(e-s)||1)).toFixed(2)+'R (berdasarkan selisih harga)'}else $('rr1').value='';if(risk&&e!==null&&t2!==null){$('rr2').value=(Math.abs(t2-e)/(Math.abs(e-s)||1)).toFixed(2)+'R (berdasarkan selisih harga)'}else $('rr2').value=''}
+['entry','sl','tp1','tp2','riskPips'].forEach(id=>$(id).addEventListener('input',calcRR));
+$('mode').onchange=()=>{let m=$('mode').value;$('humanSection').classList.toggle('hidden',m==='ai');if(m==='human'){$('executed').checked=true;$('humanFields').classList.remove('hidden')}else if(m==='ai'){$('executed').checked=false;$('humanFields').classList.add('hidden')}};
+$('executed').onchange=()=> $('humanFields').classList.toggle('hidden',!$('executed').checked);
+function save(){localStorage.setItem('xauJournalV2',JSON.stringify(rows));render()}
+function stats(type){let eligible=rows.filter(x=>type==='ai'?['win','loss','be'].includes(x.aiOutcome):x.executed&&['win','loss','be'].includes(x.humanOutcome));let wins=eligible.filter(x=>x[type==='ai'?'aiOutcome':'humanOutcome']==='win').length,loss=eligible.filter(x=>x[type==='ai'?'aiOutcome':'humanOutcome']==='loss').length;let pnl=rows.reduce((s,x)=>s+(type==='ai'?(x.aiMoney||0):(x.executed?(x.humanMoney||0):0)),0);let rs=rows.filter(x=>type==='ai'?x.aiMoney!=null&&x.aiRiskMoney>0:x.executed&&x.humanMoney!=null&&x.humanRiskMoney>0).map(x=>(type==='ai'?x.aiMoney/x.aiRiskMoney:x.humanMoney/x.humanRiskMoney));return {eligible,wins,loss,pnl,wr:(wins+loss)?wins/(wins+loss)*100:null,avgR:rs.length?rs.reduce((a,b)=>a+b,0)/rs.length:null}}
+function fmt(v){return Number(v||0).toFixed(2)+' USC'}
+function render(){let a=stats('ai'),h=stats('human');$('aiN').textContent=a.eligible.length;$('aiWL').textContent=a.wins+' win · '+a.loss+' loss';$('aiWR').textContent=a.wr===null?'—':a.wr.toFixed(1)+'%';$('hN').textContent=rows.filter(x=>x.executed).length;$('hWL').textContent=h.wins+' win · '+h.loss+' loss';$('hWR').textContent=h.wr===null?'—':h.wr.toFixed(1)+'%';$('aiBar').style.width=(a.wr||0)+'%';$('hBar').style.width=(h.wr||0)+'%';$('aiPnl').textContent=fmt(a.pnl);$('hPnl').textContent=fmt(h.pnl);$('aiR').textContent=a.avgR===null?'—':a.avgR.toFixed(2)+'R';$('hR').textContent=h.avgR===null?'—':h.avgR.toFixed(2)+'R';$('sample').textContent=rows.length+' peluang dicatat · '+rows.filter(x=>x.mode==='ai').length+' AI Only · '+rows.filter(x=>x.mode==='both').length+' AI + Human · '+rows.filter(x=>x.mode==='human').length+' Manual Only';
+$('rows').innerHTML=rows.slice().reverse().map(x=>`<tr><td>${x.date}</td><td>${x.mode}</td><td>${x.aiDir||'—'}</td><td>${x.zoneLow??'—'}–${x.zoneHigh??'—'}</td><td>${x.riskPips??'—'}</td><td>${x.rr1??'—'} / ${x.rr2??'—'}</td><td>${x.aiOutcome||'—'}</td><td>${x.executed?(x.humanDir||'Yes'):'Tidak'}</td><td>${x.aiMoney==null?'—':fmt(x.aiMoney)}</td><td>${!x.executed||x.humanMoney==null?'—':fmt(x.humanMoney)}</td><td><button class="danger" data-del="${x.id}">Hapus</button></td></tr>`).join('');$('empty').style.display=rows.length?'none':'block';draw()}
+function draw(){let c=$('chart'),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);ctx.strokeStyle='#31445e';ctx.beginPath();ctx.moveTo(35,8);ctx.lineTo(35,h-25);ctx.lineTo(w-10,h-25);ctx.stroke();if(!rows.length){ctx.fillStyle='#9cafc7';ctx.fillText('Belum ada data',45,h/2);return}let a=0,b=0,aa=[],bb=[];rows.forEach(x=>{a+=x.aiMoney||0;if(x.executed)b+=x.humanMoney||0;aa.push(a);bb.push(b)});let vals=[0,...aa,...bb],mi=Math.min(...vals),ma=Math.max(...vals);if(mi===ma){mi-=1;ma+=1}let X=i=>35+i*(w-55)/Math.max(1,rows.length),Y=v=>8+(ma-v)*(h-38)/(ma-mi);function line(arr,col){ctx.strokeStyle=col;ctx.lineWidth=2.5;ctx.beginPath();arr.forEach((v,i)=>i?ctx.lineTo(X(i+1),Y(v)):ctx.moveTo(X(i+1),Y(v)));ctx.stroke()}line(aa,'#60a5fa');line(bb,'#fbbf24');ctx.fillStyle='#60a5fa';ctx.fillText('AI',45,15);ctx.fillStyle='#fbbf24';ctx.fillText('Human',80,15)}
+$('form').onsubmit=e=>{e.preventDefault();let mode=$('mode').value,executed=mode==='human'||(mode==='both'&&$('executed').checked);let rp=n('riskPips');if(rp!==null&&rp>150){alert('Jarak risiko melebihi batas 150 pips. Periksa SL atau jangan simpan sebagai setup valid.');return}let ep=n('entry'),sp=n('sl'),p1=n('tp1'),p2=n('tp2');if(ep!==null&&sp!==null&&ep===sp){alert('Entry dan SL tidak boleh sama.');return}if(['BUY','SELL'].includes($('aiDir').value)&&ep!==null&&sp!==null&&p1!==null&&p2!==null){let risk=Math.abs(ep-sp),r1=Math.abs(p1-ep)/risk,r2=Math.abs(p2-ep)/risk;let direction=$('aiDir').value;let valid1=direction==='BUY'?p1>ep:p1<ep;let valid2=direction==='BUY'?p2>ep:p2<ep;if(!valid1||!valid2){alert('Arah TP tidak sesuai dengan arah sinyal. BUY perlu TP di atas entry; SELL perlu TP di bawah entry.');return}if(r1<1.5||r2<2){alert('RR belum memenuhi ketentuan: TP1 minimal 1:1.5 dan TP2 minimal 1:2. Periksa kembali harga TP.');return}}let zlo=n('zoneLow'),zhi=n('zoneHigh');if(zlo!==null&&zhi!==null&&zlo>zhi){alert('Zona bawah tidak boleh lebih tinggi dari zona atas.');return}let aiDir=$('aiDir').value;if(mode==='human')aiDir='—';let t={id:Date.now(),date:$('date').value,mode,symbol:$('symbol').value,tf:$('tf').value,aiDir,confidence:n('confidence'),zoneLow:zlo,zoneHigh:zhi,entry:n('entry'),sl:n('sl'),tp1:n('tp1'),tp2:n('tp2'),riskPips:rp,rr1:$('rr1').value,rr2:$('rr2').value,aiOutcome:mode==='human'?'not_applicable':$('aiOutcome').value,aiMoney:n('aiMoney'),aiRiskMoney:n('aiRiskMoney'),structure:$('structure').value,choch:$('choch').value,snr:$('snr').value,snd:$('snd').value,liq:$('liq').value,fvg:$('fvg').value,reason:$('reason').value,executed,humanDir:executed?$('humanDir').value:null,humanEntry:executed?n('humanEntry'):null,humanSL:executed?n('humanSL'):null,humanTP:executed?n('humanTP'):null,humanMoney:executed?n('humanMoney'):null,humanRiskMoney:executed?n('humanRiskMoney'):null,humanOutcome:executed?$('humanOutcome').value:'not_executed'};rows.push(t);save();document.querySelector('[data-tab="dashboard"]').click();e.target.reset();$('date').value=new Date().toLocaleDateString('en-CA');$('humanFields').classList.add('hidden');$('executed').checked=false;$('mode').value='ai';$('humanSection').classList.remove('hidden');$('rr1').value='';$('rr2').value=''};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['dashboard','add','history'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab));if(b.dataset.tab==='history')render()});
+$('rows').onclick=e=>{let id=e.target.dataset.del;if(id&&confirm('Hapus record ini?')){rows=rows.filter(x=>String(x.id)!==id);save()}};
+function dl(name,data,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+$('csv').onclick=()=>{let cols=['date','mode','symbol','tf','aiDir','confidence','zoneLow','zoneHigh','entry','sl','tp1','tp2','riskPips','rr1','rr2','aiOutcome','aiMoney','aiRiskMoney','structure','choch','snr','snd','liq','fvg','executed','humanDir','humanEntry','humanSL','humanTP','humanMoney','humanRiskMoney','humanOutcome','reason'];let csv=[cols.join(','),...rows.map(x=>cols.map(k=>'"'+String(x[k]??'').replaceAll('"','""')+'"').join(','))].join('\n');dl('xauusd-trading-journal.csv',csv,'text/csv')};
+$('backup').onclick=()=>dl('xauusd-dashboard-backup.json',JSON.stringify(rows,null,2),'application/json');
+$('import').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d))throw Error();rows=d;save();alert('Backup berhasil diimpor.')}catch(err){alert('File JSON tidak valid.')}};
+render();
+</script></body></html>
